@@ -3,6 +3,7 @@ package com.agentshield.config;
 import com.agentshield.entity.User;
 import com.agentshield.enums.UserRole;
 import com.agentshield.repository.UserRepository;
+
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -30,10 +31,12 @@ public class DataInitializer implements CommandLineRunner {
     public static final String DEMO_ADMIN_EMAIL = "admin@agentshield.com";
 
     private final UserRepository userRepository;
+    
     private final PasswordEncoder passwordEncoder;
 
     @Value("${agentshield.seed.demo-user-password:Password123!}")
     private String demoUserPassword;
+    
 
     @Value("${agentshield.seed.demo-admin-password:AdminPass123!}")
     private String demoAdminPassword;
@@ -41,8 +44,10 @@ public class DataInitializer implements CommandLineRunner {
     @Override
     public void run(String... args) {
         if (!userRepository.existsByEmail(DEMO_USER_EMAIL)) {
+            
             User demoUser = User.builder()
                     .name("Demo User")
+                
                     .email(DEMO_USER_EMAIL)
                     .passwordHash(passwordEncoder.encode(demoUserPassword))
                     .role(UserRole.USER)
