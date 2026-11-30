@@ -8,6 +8,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
+
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
@@ -39,6 +40,7 @@ public class DataInitializer implements CommandLineRunner {
     
 
     @Value("${agentshield.seed.demo-admin-password:AdminPass123!}")
+    
     private String demoAdminPassword;
 
     @Override
@@ -51,6 +53,7 @@ public class DataInitializer implements CommandLineRunner {
                     .email(DEMO_USER_EMAIL)
                     .passwordHash(passwordEncoder.encode(demoUserPassword))
                     .role(UserRole.USER)
+                
                     .build();
             userRepository.save(demoUser);
             log.info("Initialized default user: {} (Role: USER)", DEMO_USER_EMAIL);
