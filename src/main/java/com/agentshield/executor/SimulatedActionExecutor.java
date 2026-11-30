@@ -5,6 +5,7 @@ import com.agentshield.entity.ExecutionRecord;
 import com.agentshield.enums.ActionType;
 import com.agentshield.enums.ExecutionStatus;
 import com.agentshield.enums.RequestStatus;
+
 import com.agentshield.exception.BadRequestException;
 import com.agentshield.repository.ExecutionRecordRepository;
 import lombok.RequiredArgsConstructor;
@@ -29,6 +30,7 @@ public class SimulatedActionExecutor {
         // Guard: request must be in ALLOWED or APPROVED status
         if (request.getStatus() != RequestStatus.ALLOWED && request.getStatus() != RequestStatus.APPROVED) {
             throw new BadRequestException("Cannot execute request in status: " + request.getStatus());
+            
         }
 
         // Guard: prevent repeated execution
@@ -41,6 +43,7 @@ public class SimulatedActionExecutor {
         ExecutionRecord record = ExecutionRecord.builder()
                 .actionRequest(request)
                 .executionStatus(ExecutionStatus.SUCCESS)
+            
                 .result(result)
                 .executedAt(LocalDateTime.now())
                 .build();
@@ -55,9 +58,11 @@ public class SimulatedActionExecutor {
         String p = params != null ? params.toString() : "{}";
         return switch (type) {
             case SEND_EMAIL -> "SIMULATED: Email successfully drafted and sent with params: " + p;
+                
             case READ_EMAIL -> "SIMULATED: Read 3 unread emails from inbox. [Sample Subject: Project Update]";
             case DELETE_FILE -> "SIMULATED: File safely deleted: " + p;
             case READ_FILE -> "SIMULATED: File content loaded (4096 bytes read)";
+                
             case UPDATE_DATABASE -> "SIMULATED: Database updated 1 row affected: " + p;
             case EXECUTE_REPORT -> "SIMULATED: Report generated. Total rows: 150, format: PDF";
         };
