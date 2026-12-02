@@ -102,6 +102,22 @@ HTTP Basic with the same email and password also works; the dashboard uses it, s
 | | `POST /api/v1/approvals/{requestId}/approve` · `.../reject` | Decide on a pending action |
 | Audit | `GET /api/v1/audit-logs` | Full audit trail |
 
+## Action request lifecycle
+
+Each submitted action gets a `decision` from the agent's policy and moves through these statuses:
+
+| Status | Meaning | Next |
+|---|---|---|
+| `ALLOWED` | Policy is `ALLOW`; runs immediately | `EXECUTED` |
+| `REJECTED` | Policy is `DENY` (or no policy), or a human rejected it | final |
+| `PENDING_APPROVAL` | Policy is `REQUIRE_APPROVAL`; waiting for the owner | `APPROVED`, `REJECTED` or `EXPIRED` |
+| `APPROVED` | A human approved it; runs immediately | `EXECUTED` |
+| `EXPIRED` | Nobody decided within `AGENTSHIELD_APPROVAL_EXPIRATION_HOURS` | final |
+| `EXECUTED` | The simulated action ran and its result was recorded | final |
+| `FAILED` | Reserved for executor failures; the simulated executor does not produce it yet | final |
+
+An expired request is marked `EXPIRED` when someone tries to approve or reject it, and the call returns `400`. A request can only be executed once.
+
 ## Example
 
 ```bash
