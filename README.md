@@ -116,6 +116,34 @@ curl -X POST http://localhost:8080/api/v1/agent-actions \
       }'
 ```
 
+## Error responses
+
+Every error comes back as JSON in the same shape:
+
+```json
+{
+  "status": 400,
+  "error": "Validation Failed",
+  "message": "One or more fields have invalid values",
+  "timestamp": "2026-12-01T10:15:30",
+  "path": "/api/v1/agents",
+  "fieldErrors": [
+    { "field": "name", "message": "Agent name is required" }
+  ]
+}
+```
+
+`fieldErrors` lists each invalid field for request-body validation failures and is `null` for every other error.
+
+| Status | `error` | When |
+|---|---|---|
+| `400` | `Validation Failed` | A request body field is missing or invalid |
+| `400` | `Bad Request` | Unreadable JSON, a bad or out-of-range parameter, or a broken rule such as deciding an approval that is no longer pending or has expired |
+| `401` | `Unauthorized` | No or invalid user credentials, or a failed login |
+| `403` | `Forbidden` | The resource belongs to another user, or the agent API key is missing or wrong |
+| `404` | `Not Found` | The agent, policy or action request does not exist |
+| `500` | `Internal Server Error` | Anything unexpected; details are logged, not returned |
+
 ## Running tests
 
 ```bash
