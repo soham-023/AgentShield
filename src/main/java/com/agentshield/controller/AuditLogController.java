@@ -30,6 +30,13 @@ public class AuditLogController {
 
     private final AuditLogRepository auditLogRepository;
 
+    /**
+     * Returns a page of audit events, newest first.
+     *
+     * @param page zero-based page index
+     * @param size page size, 1 to 100
+     * @return {@code 200 OK} with one page of audit events
+     */
     @GetMapping
     @Operation(summary = "List audit logs", description = "Returns chronological immutable audit events with pagination")
     public ResponseEntity<Page<AuditLog>> getAuditLogs(

@@ -36,6 +36,10 @@ import java.util.List;
 @Slf4j
 public class GlobalExceptionHandler {
 
+    /**
+     * Handles lookups of agents, policies or requests that do not exist.
+     * Returns HTTP 404.
+     */
     @ExceptionHandler(ResourceNotFoundException.class)
     public ResponseEntity<ErrorResponse> handleNotFound(
             ResourceNotFoundException ex, HttpServletRequest request) {
@@ -53,6 +57,10 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(error);
     }
 
+    /**
+     * Handles broken business rules, such as deciding a request that is no
+     * longer pending, including expired approvals. Returns HTTP 400.
+     */
     @ExceptionHandler(BadRequestException.class)
     public ResponseEntity<ErrorResponse> handleBadRequest(
             BadRequestException ex, HttpServletRequest request) {
@@ -70,6 +78,10 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
     }
 
+    /**
+     * Handles access to another user's resources and missing or invalid agent
+     * API keys. Returns HTTP 403.
+     */
     @ExceptionHandler(AccessDeniedException.class)
     public ResponseEntity<ErrorResponse> handleAccessDenied(
             AccessDeniedException ex, HttpServletRequest request) {
@@ -191,6 +203,10 @@ public class GlobalExceptionHandler {
         return badRequest("Missing required parameter '" + ex.getParameterName() + "'", request);
     }
 
+    /**
+     * Handles request parameters outside their allowed range, such as a page
+     * size above 100, with one generic message. Returns HTTP 400.
+     */
     @ExceptionHandler(ConstraintViolationException.class)
     public ResponseEntity<ErrorResponse> handleConstraintViolation(
             ConstraintViolationException ex, HttpServletRequest request) {

@@ -102,6 +102,22 @@ HTTP Basic with the same email and password also works; the dashboard uses it, s
 | | `POST /api/v1/approvals/{requestId}/approve` · `.../reject` | Decide on a pending action |
 | Audit | `GET /api/v1/audit-logs` | Full audit trail |
 
+## Action request lifecycle
+
+Each submitted action gets a `decision` from the agent's policy and moves through these statuses:
+
+| Status | Meaning | Next |
+|---|---|---|
+| `ALLOWED` | Policy is `ALLOW`; runs immediately | `EXECUTED` |
+| `REJECTED` | Policy is `DENY` (or no policy), or a human rejected it | final |
+| `PENDING_APPROVAL` | Policy is `REQUIRE_APPROVAL`; waiting for the owner | `APPROVED`, `REJECTED` or `EXPIRED` |
+| `APPROVED` | A human approved it; runs immediately | `EXECUTED` |
+| `EXPIRED` | Nobody decided within `AGENTSHIELD_APPROVAL_EXPIRATION_HOURS` | final |
+| `EXECUTED` | The simulated action ran and its result was recorded | final |
+| `FAILED` | Reserved for executor failures; the simulated executor does not produce it yet | final |
+
+An expired request is marked `EXPIRED` when someone tries to approve or reject it, and the call returns `400`. A request can only be executed once.
+
 ## Example
 
 ```bash
@@ -115,6 +131,34 @@ curl -X POST http://localhost:8080/api/v1/agent-actions \
         "parameters": {"to": "team@example.com"}
       }'
 ```
+
+## Error responses
+
+Every error comes back as JSON in the same shape:
+
+```json
+{
+  "status": 400,
+  "error": "Validation Failed",
+  "message": "One or more fields have invalid values",
+  "timestamp": "2026-12-01T10:15:30",
+  "path": "/api/v1/agents",
+  "fieldErrors": [
+    { "field": "name", "message": "Agent name is required" }
+  ]
+}
+```
+
+`fieldErrors` lists each invalid field for request-body validation failures and is `null` for every other error.
+
+| Status | `error` | When |
+|---|---|---|
+| `400` | `Validation Failed` | A request body field is missing or invalid |
+| `400` | `Bad Request` | Unreadable JSON, a bad or out-of-range parameter, or a broken rule such as deciding an approval that is no longer pending or has expired |
+| `401` | `Unauthorized` | No or invalid user credentials, or a failed login |
+| `403` | `Forbidden` | The resource belongs to another user, or the agent API key is missing or wrong |
+| `404` | `Not Found` | The agent, policy or action request does not exist |
+| `500` | `Internal Server Error` | Anything unexpected; details are logged, not returned |
 
 ## Running tests
 

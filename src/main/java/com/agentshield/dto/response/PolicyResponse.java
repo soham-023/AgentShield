@@ -25,6 +25,12 @@ public class PolicyResponse {
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 
+    /**
+     * Maps a permission policy for the API.
+     *
+     * @param policy the entity; its agent must be loaded
+     * @return the response
+     */
     public static PolicyResponse fromEntity(PermissionPolicy policy) {
         return PolicyResponse.builder()
                 .id(policy.getId())
