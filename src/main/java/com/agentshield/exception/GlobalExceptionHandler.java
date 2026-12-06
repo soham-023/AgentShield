@@ -92,9 +92,11 @@ public class GlobalExceptionHandler {
         
 
         ErrorResponse error = ErrorResponse.builder()
+            
                 .status(HttpStatus.FORBIDDEN.value())
                 .error("Forbidden")
                 .message(ex.getMessage())
+            
                 .timestamp(LocalDateTime.now())
                 .path(request.getRequestURI())
                 .build();
@@ -117,6 +119,7 @@ public class GlobalExceptionHandler {
                 .error("Unauthorized")
                 .message(ex.getMessage())
                 .timestamp(LocalDateTime.now())
+            
                 .path(request.getRequestURI())
                 .build();
 
@@ -135,6 +138,7 @@ public class GlobalExceptionHandler {
 
         ErrorResponse error = ErrorResponse.builder()
                 .status(HttpStatus.UNAUTHORIZED.value())
+            
             
                 .error("Unauthorized")
                 .message("Invalid email or password")
