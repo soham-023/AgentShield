@@ -4,6 +4,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolationException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.core.AuthenticationException;
@@ -51,6 +52,7 @@ public class GlobalExceptionHandler {
                 .error("Not Found")
                 .message(ex.getMessage())
                 .timestamp(LocalDateTime.now())
+            
                 .path(request.getRequestURI())
                 .build();
 
@@ -87,6 +89,7 @@ public class GlobalExceptionHandler {
             AccessDeniedException ex, HttpServletRequest request) {
 
         log.warn("Access denied: {}", ex.getMessage());
+        
 
         ErrorResponse error = ErrorResponse.builder()
                 .status(HttpStatus.FORBIDDEN.value())
@@ -110,6 +113,7 @@ public class GlobalExceptionHandler {
 
         ErrorResponse error = ErrorResponse.builder()
                 .status(HttpStatus.UNAUTHORIZED.value())
+            
                 .error("Unauthorized")
                 .message(ex.getMessage())
                 .timestamp(LocalDateTime.now())
@@ -131,6 +135,7 @@ public class GlobalExceptionHandler {
 
         ErrorResponse error = ErrorResponse.builder()
                 .status(HttpStatus.UNAUTHORIZED.value())
+            
                 .error("Unauthorized")
                 .message("Invalid email or password")
                 .timestamp(LocalDateTime.now())
