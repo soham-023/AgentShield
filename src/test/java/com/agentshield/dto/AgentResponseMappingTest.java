@@ -73,14 +73,17 @@ class AgentResponseMappingTest {
 
     @Test
     @DisplayName("CreateAgentResponse carries the raw key and a warning")
+    
     void createAgentResponseCarriesRawKey() {
         Agent agent = agent(owner);
 
         CreateAgentResponse response = CreateAgentResponse.fromEntity(agent, "as_live_raw");
+        
 
         assertEquals(agent.getId(), response.getId());
         assertEquals("Mail bot", response.getName());
         assertEquals(owner.getId(), response.getOwnerId());
+        
         assertEquals("as_live_raw", response.getApiKey());
         assertNotNull(response.getWarning());
         assertFalse(response.toString().contains("hash-should-never-leak"));
