@@ -5,6 +5,7 @@ import com.agentshield.dto.response.CreateAgentResponse;
 import com.agentshield.entity.Agent;
 import com.agentshield.entity.User;
 import com.agentshield.enums.AgentStatus;
+
 import com.agentshield.enums.UserRole;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -17,6 +18,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class AgentResponseMappingTest {
 
     private final User owner = User.builder()
+    
             .id(UUID.randomUUID())
             .name("Owner")
             .email("owner@example.com")
@@ -27,6 +29,7 @@ class AgentResponseMappingTest {
         return Agent.builder()
                 .id(UUID.randomUUID())
                 .name("Mail bot")
+            
                 .description("Reads the inbox")
                 .owner(agentOwner)
                 .apiKeyHash("hash-should-never-leak")
@@ -37,6 +40,7 @@ class AgentResponseMappingTest {
 
     @Test
     @DisplayName("AgentResponse copies agent and owner fields")
+    
     void agentResponseMapsFields() {
         Agent agent = agent(owner);
 
@@ -54,6 +58,7 @@ class AgentResponseMappingTest {
     @Test
     @DisplayName("AgentResponse tolerates an agent without an owner")
     void agentResponseWithoutOwner() {
+        
         AgentResponse response = AgentResponse.fromEntity(agent(null));
 
         assertNull(response.getOwnerId());
