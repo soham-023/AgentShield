@@ -85,12 +85,16 @@ public class PolicyService {
     }
 
     /**
-     * Deletes a policy.
+     * Deletes a policy of the given agent. A policy id that belongs to a different
+     * agent is reported as not found, so it cannot be deleted through another agent's path.
      */
     @Transactional
     public void deletePolicy(UUID agentId, UUID policyId) {
         agentService.getAgentAndVerifyOwnership(agentId);
+        // Only delete a policy that belongs to this agent: ownership is verified on the
+        // agent in the path, so a policy id from another agent must not be reachable here.
         PermissionPolicy policy = policyRepository.findById(policyId)
+                .filter(p -> p.getAgent() != null && agentId.equals(p.getAgent().getId()))
                 .orElseThrow(() -> new ResourceNotFoundException("PermissionPolicy", "id", policyId));
 
         policyRepository.delete(policy);

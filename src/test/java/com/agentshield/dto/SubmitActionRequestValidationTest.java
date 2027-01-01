@@ -74,4 +74,34 @@ class SubmitActionRequestValidationTest {
         assertEquals(1, violations.size());
         assertEquals("idempotencyKey", violations.iterator().next().getPropertyPath().toString());
     }
+
+    @Test
+    void parametersAtTheLimitAreAccepted() {
+        SubmitActionRequest request = SubmitActionRequest.builder()
+                .actionType(ActionType.UPDATE_DATABASE)
+                .parameters(parameters(SubmitActionRequest.MAX_PARAMETERS))
+                .build();
+
+        assertTrue(validator.validate(request).isEmpty());
+    }
+
+    @Test
+    void tooManyParametersAreRejected() {
+        SubmitActionRequest request = SubmitActionRequest.builder()
+                .actionType(ActionType.UPDATE_DATABASE)
+                .parameters(parameters(SubmitActionRequest.MAX_PARAMETERS + 1))
+                .build();
+
+        Set<ConstraintViolation<SubmitActionRequest>> violations = validator.validate(request);
+        assertEquals(1, violations.size());
+        assertEquals("parameters", violations.iterator().next().getPropertyPath().toString());
+    }
+
+    private static java.util.Map<String, Object> parameters(int count) {
+        java.util.Map<String, Object> map = new java.util.HashMap<>();
+        for (int i = 0; i < count; i++) {
+            map.put("key" + i, i);
+        }
+        return map;
+    }
 }
