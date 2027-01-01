@@ -93,9 +93,9 @@ HTTP Basic with the same email and password also works; the dashboard uses it, s
 | | `GET /api/v1/agents` · `GET /api/v1/agents/{agentId}` | List / view agents |
 | | `PUT /api/v1/agents/{agentId}` · `DELETE /api/v1/agents/{agentId}` | Update / remove an agent |
 | | `POST /api/v1/agents/{agentId}/rotate-api-key` | Issue a new API key |
-| Policies | `POST /api/v1/agents/{agentId}/policies` | Add a permission policy |
+| Policies | `POST /api/v1/agents/{agentId}/policies` | Set the decision for one action type (one policy per action type; posting again replaces it) |
 | | `GET /api/v1/agents/{agentId}/policies` | List an agent's policies |
-| | `DELETE /api/v1/agents/{agentId}/policies/{policyId}` | Remove a policy |
+| | `DELETE /api/v1/agents/{agentId}/policies/{policyId}` | Remove a policy (`404` if the policy is not this agent's) |
 | Actions | `POST /api/v1/agent-actions` | Agent submits an action (`X-Agent-API-Key` header) |
 | | `GET /api/v1/agent-actions` · `GET /api/v1/agent-actions/{requestId}` | List / view action requests |
 | Approvals | `GET /api/v1/approvals/pending` | Actions waiting on a human |
@@ -112,9 +112,12 @@ curl -X POST http://localhost:8080/api/v1/agent-actions \
   -d '{
         "actionType": "SEND_EMAIL",
         "description": "Send weekly report to the team",
-        "parameters": {"to": "team@example.com"}
+        "parameters": {"to": "team@example.com"},
+        "idempotencyKey": "weekly-report-2027-01-01"
       }'
 ```
+
+Request body limits: `description` up to 500 characters, `parameters` up to 50 entries, `idempotencyKey` up to 255 characters. Send the same `idempotencyKey` when retrying so a network retry does not create a second action; if you omit it, the server generates one.
 
 ## Running tests
 
