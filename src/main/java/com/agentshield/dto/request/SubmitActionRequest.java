@@ -16,12 +16,17 @@ import java.util.Map;
 @AllArgsConstructor
 public class SubmitActionRequest {
 
+    /** Upper bound on the number of entries in {@link #parameters}. */
+    public static final int MAX_PARAMETERS = 50;
+
     @NotNull(message = "Action type is required (e.g. SEND_EMAIL, READ_FILE)")
     private ActionType actionType;
 
     @Size(max = 500, message = "Description cannot exceed 500 characters")
     private String description;
 
+    /** Free-form action arguments; capped so one request cannot carry an unbounded payload. */
+    @Size(max = SubmitActionRequest.MAX_PARAMETERS, message = "An action can carry at most {max} parameters")
     private Map<String, Object> parameters;
 
     /**
