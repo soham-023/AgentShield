@@ -145,6 +145,43 @@ class PolicyServiceTest {
     }
 
     @Test
+    @DisplayName("Deleting a policy that belongs to another agent is refused as not found")
+    void deletePolicyOfAnotherAgentThrows() {
+        UUID policyId = UUID.randomUUID();
+        Agent otherAgent = Agent.builder()
+                .id(UUID.randomUUID())
+                .name("Someone else's agent")
+                .apiKeyHash("other-hash")
+                .status(AgentStatus.ACTIVE)
+                .build();
+        PermissionPolicy foreign = PermissionPolicy.builder().id(policyId).agent(otherAgent)
+                .actionType(ActionType.DELETE_FILE).decision(PermissionDecision.ALLOW).build();
+        when(agentService.getAgentAndVerifyOwnership(agentId)).thenReturn(agent);
+        when(policyRepository.findById(policyId)).thenReturn(Optional.of(foreign));
+
+        assertThrows(ResourceNotFoundException.class, () -> policyService.deletePolicy(agentId, policyId));
+        verify(policyRepository, never()).delete(any());
+        verifyNoInteractions(auditService);
+    }
+
+    @Test
+    @DisplayName("Deleting the agent's own policy removes it and records an audit event")
+    void deleteOwnPolicy() {
+        UUID policyId = UUID.randomUUID();
+        PermissionPolicy own = PermissionPolicy.builder().id(policyId).agent(agent)
+                .actionType(ActionType.SEND_EMAIL).decision(PermissionDecision.DENY).build();
+        when(agentService.getAgentAndVerifyOwnership(agentId)).thenReturn(agent);
+        when(policyRepository.findById(policyId)).thenReturn(Optional.of(own));
+        when(securityUtils.getCurrentUser()).thenReturn(owner);
+
+        policyService.deletePolicy(agentId, policyId);
+
+        verify(policyRepository).delete(own);
+        verify(auditService).recordEvent(eq(owner.getId()), eq(agentId), isNull(),
+                eq(AuditEventType.POLICY_DELETED), eq("SUCCESS"), anyMap());
+    }
+
+    @Test
     @DisplayName("Evaluation returns the configured decision when a policy exists")
     void evaluateReturnsConfiguredDecision() {
         PermissionPolicy policy = PermissionPolicy.builder().agent(agent)
