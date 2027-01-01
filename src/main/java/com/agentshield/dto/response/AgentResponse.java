@@ -28,6 +28,12 @@ public class AgentResponse {
     private String ownerEmail;
     private LocalDateTime createdAt;
 
+    /**
+     * Maps an agent for the API, leaving out its API key hash.
+     *
+     * @param agent the entity
+     * @return the response; owner fields are null when the agent has no owner
+     */
     public static AgentResponse fromEntity(Agent agent) {
         return AgentResponse.builder()
                 .id(agent.getId())

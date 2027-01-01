@@ -28,13 +28,16 @@ public record JwtProperties(String secret, long expirationMs) {
                             + MIN_SECRET_BYTES + " bytes, for example: openssl rand -base64 48");
         }
         int length = secret.getBytes(StandardCharsets.UTF_8).length;
+        
         if (length < MIN_SECRET_BYTES) {
             throw new IllegalStateException(
+                
                     "AGENTSHIELD_JWT_SECRET is too short (" + length + " bytes). It must be at least "
                             + MIN_SECRET_BYTES + " bytes (256 bits) for HMAC-SHA256.");
         }
         if (expirationMs <= 0) {
             throw new IllegalStateException("agentshield.jwt.expiration-ms must be positive, was " + expirationMs);
+            
         }
     }
 

@@ -31,6 +31,13 @@ public class AuthController {
     private final AuthenticationManager authenticationManager;
     private final JwtService jwtService;
 
+    /**
+     * Exchanges a user's email and password for a bearer token.
+     *
+     * @param request the user's email (surrounding whitespace is ignored) and password
+     * @return {@code 200 OK} with the token and its lifetime in seconds;
+     *         {@code 401} with a generic message if the credentials are wrong
+     */
     @PostMapping("/login")
     @Operation(summary = "Log in", description = "Returns a bearer token for the Authorization header")
     public ResponseEntity<TokenResponse> login(@Valid @RequestBody LoginRequest request) {

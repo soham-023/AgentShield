@@ -5,6 +5,7 @@ import com.agentshield.enums.AuditEventType;
 import com.agentshield.repository.AuditLogRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -21,6 +22,7 @@ import java.util.UUID;
 public class AuditService {
 
     private final AuditLogRepository auditLogRepository;
+    
 
     /**
      * Appends one entry to the audit log.
@@ -38,6 +40,7 @@ public class AuditService {
             UUID actorId,
             UUID agentId,
             UUID actionRequestId,
+        
             AuditEventType eventType,
             String result,
             Map<String, Object> metadata) {
@@ -46,6 +49,7 @@ public class AuditService {
                 .agentId(agentId)
                 .actionRequestId(actionRequestId)
                 .eventType(eventType)
+            
                 .result(result)
                 .metadata(metadata)
                 .build();

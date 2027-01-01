@@ -29,6 +29,14 @@ public class CreateAgentResponse {
     private String apiKey;
     private String warning;
 
+    /**
+     * Builds the one response that carries an agent's raw API key, with a
+     * warning to store it safely.
+     *
+     * @param agent the newly created or re-keyed agent
+     * @param rawApiKey the unhashed key, which is never stored
+     * @return the response
+     */
     public static CreateAgentResponse fromEntity(Agent agent, String rawApiKey) {
         return CreateAgentResponse.builder()
                 .id(agent.getId())

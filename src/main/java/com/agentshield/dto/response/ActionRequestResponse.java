@@ -37,10 +37,23 @@ public class ActionRequestResponse {
     private LocalDateTime expiresAt;
     private String executionResult;
 
+    /**
+     * Maps an action request without an execution result.
+     *
+     * @param request the entity; its agent must be loaded
+     * @return the response with {@code executionResult} left null
+     */
     public static ActionRequestResponse fromEntity(ActionRequest request) {
         return fromEntity(request, null);
     }
 
+    /**
+     * Maps an action request together with the result of running it.
+     *
+     * @param request the entity; its agent must be loaded
+     * @param executionResult the simulated execution output, or null if it has not run
+     * @return the response
+     */
     public static ActionRequestResponse fromEntity(ActionRequest request, String executionResult) {
         return ActionRequestResponse.builder()
                 .id(request.getId())
